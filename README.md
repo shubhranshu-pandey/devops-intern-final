@@ -21,83 +21,63 @@ Each step produces real output for the next, simulating a complete DevOps pipeli
 
 ---
 
-## Step-by-Step Instructions
+## Step-by-step instructions
 
-### 1. Git & GitHub Setup
+### Prerequisites
 
-Clone the repository and view the sample script:
+- Git and Python 3
+- Bash (Linux or macOS)
+- Docker running locally
+- A Nomad client and cluster for the deployment exercise
+
+### 1. Clone and run
 
 ```bash
 git clone https://github.com/shubhranshu-pandey/devops-intern-final.git
 cd devops-intern-final
-python hello.py
-
-	•	Output: Hello, DevOps!
-
-⸻
-
-2. Linux Scripting
-
-Run the system info script:
-
-cd scripts
-chmod +x sysinfo.sh
-./sysinfo.sh
-
-	•	Displays current user, date, and disk usage.
-
-⸻
-
-3. Docker Containerization
-
-Build and run the Docker container:
-
-docker build -t hello-devops .
-docker run --rm hello-devops
-
-	•	Output: Hello, DevOps!
-
-⸻
-
-4. CI/CD with GitHub Actions
-	•	Workflow file: .github/workflows/ci.yml
-	•	Runs automatically on every push to main.
-	•	CI/CD badge: At the top.
-
-	•	Automatically executes hello.py in a clean environment.
-
-⸻
-
-5. Nomad Job Deployment
-
-Deploy the Docker container using Nomad:
-
-cd nomad
-nomad job run hello.nomad
-
-	•	Deploys the container as a service with minimal CPU and memory.
-
-⸻
-
-6. Monitoring with Grafana Loki
-	1.	Start Loki:
-
-docker run -d --name loki -p 3100:3100 grafana/loki:2.8.0
-
-	2.	(Optional) Run Grafana:
-
-docker run -d --name grafana -p 3000:3000 grafana/grafana:10.0.0
-
-	•	Access Grafana: http://localhost:3000
-	•	Login: admin/admin
-	•	Add Loki as data source: http://localhost:3100
-
-	3.	View container logs:
-
-docker logs hello-devops
-
-	•	Query in Grafana: {job="docker"}
-	•	Full setup instructions in monitoring/loki_setup.txt
-
-⸻
+python3 hello.py
 ```
+
+Expected output: `Hello, DevOps!`
+
+### 2. Linux scripting
+
+From the repository root:
+
+```bash
+bash scripts/sysinfo.sh
+```
+
+Displays the current user, date and disk usage.
+
+### 3. Docker containerization
+
+```bash
+docker build -t hello-devops .
+docker run --name hello-devops hello-devops
+docker logs hello-devops
+docker rm hello-devops
+```
+
+The Python program prints once and exits. Keeping the named container until after reading its logs makes the log inspection reproducible.
+
+### 4. CI with GitHub Actions
+
+The [CI workflow](.github/workflows/ci.yml) executes `hello.py` in a clean Python environment on pushes to `main`.
+
+### 5. Nomad deployment
+
+With Nomad running and the `hello-devops:latest` image available on the Docker-enabled Nomad client:
+
+```bash
+nomad job run nomad/hello.nomad
+nomad job status hello
+```
+
+The included job demonstrates container scheduling. The sample application exits immediately and is not a long-running web service.
+
+### 6. Logging with Grafana Loki
+
+[Monitoring notes](monitoring/loki_setup.txt) describe the Loki and Grafana exercise. To query container logs in Loki, configure a log collector to forward Docker logs and attach a matching label, then configure Grafana to reach Loki over a shared network. The collector configuration is not included in this repository.
+
+For the standalone example, use the `docker logs` command in step 3.
